@@ -1,0 +1,63 @@
+{
+  "name": "Evaluation",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "seeds": {
+      "type": "number"
+    },
+    "tasks": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "collecting",
+        "complete"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ]
+    },
+    "baseline_cost": {
+      "type": "number"
+    },
+    "optimized_cost": {
+      "type": "number"
+    },
+    "reduction_pct": {
+      "type": "number"
+    },
+    "baseline_pass": {
+      "type": "number"
+    },
+    "optimized_pass": {
+      "type": "number"
+    },
+    "pass_delta": {
+      "type": "number"
+    },
+    "gate_pass": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "dataset"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "RunTurn",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "index": {
+      "type": "number"
+    },
+    "tool_name": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "error_signature": {
+      "type": "string"
+    },
+    "tokens_in": {
+      "type": "number"
+    },
+    "tokens_out": {
+      "type": "number"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "intervention": {
+      "type": "string",
+      "enum": [
+        "none",
+        "prune",
+        "redirect",
+        "skill",
+        "abort"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "purple",
+        "red"
+      ]
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "index"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

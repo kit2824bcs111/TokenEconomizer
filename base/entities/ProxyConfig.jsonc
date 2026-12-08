@@ -1,0 +1,75 @@
+{
+  "name": "ProxyConfig",
+  "type": "object",
+  "properties": {
+    "upstream_base_url": {
+      "type": "string",
+      "default": "https://generativelanguage.googleapis.com/v1beta/openai"
+    },
+    "model": {
+      "type": "string",
+      "default": "gemini-3.8-flash"
+    },
+    "pruning_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "tool_budget": {
+      "type": "number",
+      "default": 8
+    },
+    "meta_tool_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "loop_guard_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "turn_budget": {
+      "type": "number",
+      "default": 25
+    },
+    "judge_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "judge_model": {
+      "type": "string",
+      "default": "gemini-3.8-flash"
+    },
+    "skills_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "skill_retire_activations": {
+      "type": "number",
+      "default": 12
+    },
+    "skill_min_win_rate": {
+      "type": "number",
+      "default": 0.5
+    },
+    "price_cached": {
+      "type": "number",
+      "default": 0
+    },
+    "price_fresh": {
+      "type": "number",
+      "default": 0
+    },
+    "price_output": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "upstream_base_url"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

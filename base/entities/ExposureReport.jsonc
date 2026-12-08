@@ -1,0 +1,66 @@
+{
+  "name": "ExposureReport",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "tasks_parsed": {
+      "type": "number"
+    },
+    "turns_parsed": {
+      "type": "number"
+    },
+    "loops_detected": {
+      "type": "number"
+    },
+    "churn_events": {
+      "type": "number"
+    },
+    "prunable_tokens": {
+      "type": "number"
+    },
+    "loop_burn_tokens": {
+      "type": "number"
+    },
+    "baseline_tokens": {
+      "type": "number"
+    },
+    "baseline_cost_usd": {
+      "type": "number"
+    },
+    "est_savings_pct": {
+      "type": "number"
+    },
+    "est_savings_usd": {
+      "type": "number"
+    },
+    "top_tools": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "top_loops": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

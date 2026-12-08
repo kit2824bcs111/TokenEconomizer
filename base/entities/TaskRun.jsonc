@@ -1,0 +1,85 @@
+{
+  "name": "TaskRun",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string"
+    },
+    "task_name": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "baseline",
+        "optimized"
+      ],
+      "enumColors": [
+        "gray",
+        "green"
+      ]
+    },
+    "seed": {
+      "type": "number"
+    },
+    "tokens_cached": {
+      "type": "number"
+    },
+    "tokens_fresh": {
+      "type": "number"
+    },
+    "tokens_output": {
+      "type": "number"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "latency_ms": {
+      "type": "number"
+    },
+    "turns": {
+      "type": "number"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "pass",
+        "fail"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "red"
+      ]
+    },
+    "interventions": {
+      "type": "number"
+    },
+    "tool_mask": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "abort_reason": {
+      "type": "string"
+    },
+    "eval_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "mode"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

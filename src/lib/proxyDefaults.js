@@ -1,0 +1,16 @@
+export const DEFAULT_PROXY_CONFIG = {
+  model: "gemini-3.8-flash",
+  pruning_enabled: true,
+  tool_budget: 8,
+  meta_tool_enabled: true,
+  loop_guard_enabled: true,
+  turn_budget: 25,
+  judge_enabled: true,
+  judge_model: "gemini-3.8-flash",
+  skills_enabled: true,
+  skill_retire_activations: 12,
+  skill_min_win_rate: 0.5,
+  price_cached: 0,
+  price_fresh: 0,
+  price_output: 0,
+};
