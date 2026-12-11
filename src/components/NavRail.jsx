@@ -1,90 +1,124 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Activity, Gauge, GitBranch, Layers, ScrollText, SlidersHorizontal } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/lib/AuthContext";
 
-const NAV = [
-  { to: "/", label: "Overview", icon: Gauge },
-  { to: "/proxy", label: "Proxy", icon: SlidersHorizontal },
-  { to: "/logs", label: "Log analysis", icon: ScrollText },
-  { to: "/runs", label: "Runs", icon: Activity },
-  { to: "/skills", label: "Micro-skills", icon: Layers },
-  { to: "/evaluations", label: "Evaluations", icon: GitBranch },
+const GROUPS = [
+  {
+    label: "Observe",
+    items: [
+      { to: "/", label: "Overview" },
+      { to: "/runs", label: "Runs" },
+      { to: "/logs", label: "Log analysis" },
+    ],
+  },
+  {
+    label: "Control",
+    items: [
+      { to: "/proxy", label: "Proxy" },
+      { to: "/skills", label: "Micro-skills" },
+      { to: "/evaluations", label: "Evaluations" },
+    ],
+  },
 ];
 
-function Brand() {
+function Brand({ onClick }) {
   return (
-    <Link to="/" className="group flex items-center gap-2.5">
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-primary/40 bg-primary/10">
-        <span className="h-2 w-2 rounded-full bg-primary" />
-        <span className="absolute inset-0 rounded-lg ring-1 ring-inset ring-white/5" />
-      </span>
-      <span className="leading-none">
-        <span className="block text-[13px] font-semibold tracking-tight text-foreground">TokenEconomizer</span>
-        <span className="label-mono mt-1 block text-[9px] tracking-[0.22em]">cost control plane</span>
-      </span>
+    <Link to="/" onClick={onClick} className="font-heading text-base font-semibold tracking-tight text-foreground">
+      TokenEconomizer
     </Link>
   );
 }
 
+function GroupedNavigation({ onNavigate }) {
+  return (
+    <nav className="space-y-6" aria-label="Main navigation">
+      {GROUPS.map((group) => (
+        <div key={group.label}>
+          <h2 className="mb-2 px-3 text-xs font-medium text-muted-foreground">{group.label}</h2>
+          <div className="space-y-1">
+            {group.items.map(({ to, label }) => (
+              <Link
+                key={to}
+                to={to}
+                activeOptions={{ exact: to === "/" }}
+                onClick={onNavigate}
+                className="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                activeProps={{ className: "bg-sidebar-accent font-medium text-foreground" }}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function AccountBlock({ user, logout, onNavigate }) {
+  const signOut = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      toast.error(error?.message || "Could not sign out.");
+    }
+  };
+
+  return (
+    <div className="border-t border-sidebar-border px-4 py-4">
+      <p className="truncate text-sm text-foreground" title={user?.email || ""}>{user?.email || "Signed-in account"}</p>
+      <Link
+        to="/mfa"
+        onClick={onNavigate}
+        className="mt-3 block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      >
+        Two-factor authentication
+      </Link>
+      <Button variant="ghost" size="sm" className="mt-2 px-0 text-muted-foreground hover:text-foreground" onClick={signOut}>
+        Sign out
+      </Button>
+    </div>
+  );
+}
+
 export default function NavRail() {
+  const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <>
-      <aside className="hidden border-r border-sidebar-border bg-sidebar lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[236px] lg:flex-col">
-        <div className="px-5 pb-5 pt-6">
+      <aside className="fixed inset-y-0 left-0 hidden w-[224px] flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+        <div className="px-5 py-5">
           <Brand />
         </div>
-        <nav className="flex-1 space-y-0.5 px-3">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              activeOptions={{ exact: to === "/" }}
-              className="group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-muted-foreground transition-colors duration-200 hover:bg-sidebar-accent hover:text-foreground"
-              activeProps={{ className: "bg-sidebar-accent text-foreground" }}
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    className={`h-[15px] w-[15px] transition-colors ${isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground"}`}
-                    strokeWidth={1.7}
-                  />
-                  <span>{label}</span>
-                  {isActive && <span className="ml-auto h-1 w-1 rounded-full bg-primary" />}
-                </>
-              )}
-            </Link>
-          ))}
-        </nav>
-        <div className="m-3 rounded-xl border border-sidebar-border bg-black/30 p-3">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
-            </span>
-            <span className="label-mono text-[9px]">proxy listening</span>
-          </div>
-          <p className="mt-2 truncate font-mono text-[10px] text-muted-foreground/80">/api/proxy/v1</p>
+        <div className="flex-1 overflow-y-auto px-3 py-2">
+          <GroupedNavigation />
         </div>
+        <AccountBlock user={user} logout={logout} />
       </aside>
 
-      <div className="sticky top-0 z-30 border-b border-sidebar-border bg-background/85 backdrop-blur-xl lg:hidden">
-        <div className="flex items-center justify-between px-5 py-3">
+      <header className="sticky top-0 z-30 border-b border-sidebar-border bg-background lg:hidden">
+        <div className="flex items-center justify-between px-4 py-3">
           <Brand />
-          <span className="label-mono text-[9px] text-primary">live</span>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm">Menu</Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex w-[min(84vw,320px)] flex-col p-0">
+              <div className="border-b border-sidebar-border px-5 py-5">
+                <SheetTitle className="text-left"><Brand onClick={() => setMenuOpen(false)} /></SheetTitle>
+              </div>
+              <div className="flex-1 overflow-y-auto px-3 py-5">
+                <GroupedNavigation onNavigate={() => setMenuOpen(false)} />
+              </div>
+              <AccountBlock user={user} logout={logout} onNavigate={() => setMenuOpen(false)} />
+            </SheetContent>
+          </Sheet>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
-          {NAV.map(({ to, label }) => (
-            <Link
-              key={to}
-              to={to}
-              activeOptions={{ exact: to === "/" }}
-              className="whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 text-[12px] text-muted-foreground"
-              activeProps={{ className: "border-primary/30 bg-primary/10 text-primary" }}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      </header>
     </>
   );
 }
