@@ -1,51 +1,50 @@
 import { Link } from "@tanstack/react-router";
+import StatusBadge from "@/components/StatusBadge";
 
 const STEPS = [
   {
-    n: "01",
+    key: "configured",
     title: "Point the agent at the proxy",
     body: "Swap the base URL. Pruning and loop guards apply on the first turn.",
     cta: "Configure proxy",
     to: "/proxy",
   },
   {
-    n: "02",
+    key: "hasReports",
     title: "Estimate exposure from old logs",
-    body: "Upload traces. Count prunable schemas and loop burn before live traffic.",
+    body: "Upload traces to count prunable schemas and loop burn before live traffic.",
     cta: "Analyze logs",
     to: "/logs",
   },
   {
-    n: "03",
+    key: "hasEvaluation",
     title: "Run three seeds against vanilla",
-    body: "No baseline, no claim. Every run needs a pass or fail signal.",
+    body: "Compare against a vanilla baseline. Every run needs a pass or fail result.",
     cta: "Start evaluation",
     to: "/evaluations",
   },
 ];
 
-export default function SetupChecklist({ doneCount = 0 }) {
+export default function SetupChecklist({ configured, hasReports, hasEvaluation }) {
+  const done = { configured, hasReports, hasEvaluation };
+
   return (
-    <section className="rounded-xl border border-border/80 bg-card/40 p-1">
-      <div className="flex items-center justify-between px-4 pb-3 pt-4">
-        <p className="label-mono">Getting started · new concept</p>
-        <p className="num text-[10px] text-muted-foreground">{doneCount}/3 complete</p>
+    <section aria-labelledby="setup-heading" className="border-t border-border pt-5">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id="setup-heading" className="text-base font-semibold">Setup</h2>
+        <p className="text-xs text-muted-foreground">
+          {Object.values(done).filter(Boolean).length} of 3 complete
+        </p>
       </div>
-      <div className="grid gap-1 md:grid-cols-3">
-        {STEPS.map((s) => (
-          <Link
-            key={s.n}
-            to={s.to}
-            className="group rounded-lg border border-transparent px-4 py-3 transition-colors duration-200 hover:border-border hover:bg-accent/40"
-          >
-            <div className="flex items-center gap-2">
-              <span className="num text-[10px] text-primary/80">{s.n}</span>
-              <span className="text-[13px] font-medium text-foreground">{s.title}</span>
-            </div>
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">{s.body}</p>
-            <span className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70 group-hover:text-primary">
-              {s.cta} <span aria-hidden>→</span>
-            </span>
+      <div className="divide-y divide-border">
+        {STEPS.map((step) => (
+          <Link key={step.key} to={step.to} className="group flex flex-wrap items-center gap-x-3 gap-y-1 py-3 hover:text-foreground">
+            <StatusBadge variant={done[step.key] ? "success" : "neutral"}>
+              {done[step.key] ? "Done" : "Next"}
+            </StatusBadge>
+            <span className="text-sm font-medium">{step.title}</span>
+            <span className="basis-full pl-[4.25rem] text-xs text-muted-foreground sm:basis-auto sm:pl-0">{step.body}</span>
+            <span className="ml-auto hidden text-xs text-muted-foreground underline-offset-4 group-hover:underline sm:inline">{step.cta}</span>
           </Link>
         ))}
       </div>

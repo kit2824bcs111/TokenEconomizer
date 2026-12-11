@@ -5,6 +5,8 @@ import PageHeader from "@/components/PageHeader";
 import Panel from "@/components/Panel";
 import RunsTable from "@/components/RunsTable";
 import { usd } from "@/lib/format";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert } from "@/components/ui/alert";
 
 export const Route = createFileRoute("/_app/runs/")({
   head: () => ({
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/_app/runs/")({
   component: RunsPage,
 });
 
-const FILTERS = ["all", "optimized", "baseline"];
+const FILTERS = [["all", "All"], ["optimized", "Optimized"], ["baseline", "Baseline"]];
 
 function RunsPage() {
   const [runs, setRuns] = useState([]);
@@ -55,49 +57,37 @@ function RunsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Runs"
-        title="Inspect runs."
+        title="Runs"
         description="Every task the proxy served, plus the vanilla runs it is measured against. Mark a result and the evaluation gate recalculates."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 divide-x divide-border border-y border-border py-4 sm:grid-cols-4">
         {[
           ["Runs", visible.length],
           ["Optimized", totals.optimized],
           ["Baseline", totals.baseline],
           ["Spend", usd(totals.cost)],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-border/80 bg-card/50 p-3.5">
-            <p className="label-mono text-[9px]">{label}</p>
-            <p className="num mt-1.5 text-[16px] text-foreground">{value}</p>
+          <div key={label} className="px-3 first:pl-0">
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="num mt-1 text-lg">{value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <Panel label="Run log" meta={loading ? "loading" : `${visible.length} shown`}>
-        <div className="mb-3 flex gap-1.5">
-          {FILTERS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setFilter(value)}
-              className={`rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
-                filter === value
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
+      <Panel label="Run log" meta={loading ? "Loading" : `${visible.length} shown`}>
+        <Tabs value={filter} onValueChange={setFilter} className="mb-4">
+          <TabsList aria-label="Filter runs">
+            {FILTERS.map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
 
         {loading ? (
-          <p className="text-[12px] text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">Loading runs…</p>
         ) : visible.length === 0 ? (
-          <p className={`py-8 text-center text-[12px] ${loadError ? "text-destructive" : "text-muted-foreground"}`}>
-            {loadError || "No runs yet. They appear here once the proxy serves a request."}
-          </p>
+          loadError
+            ? <Alert variant="destructive">{loadError}</Alert>
+            : <p className="py-6 text-sm text-muted-foreground">No runs yet. Point an agent at the proxy and its requests will appear here.</p>
         ) : (
           <RunsTable runs={visible} />
         )}

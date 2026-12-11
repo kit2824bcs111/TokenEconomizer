@@ -1,9 +1,9 @@
-export default function Panel({ label, meta, children, className = "" }) {
+export default function Panel({ label, meta, children, className = "", surface = false }) {
   return (
-    <section className={`panel p-4 sm:p-5 ${className}`}>
+    <section className={`${surface ? "panel p-4 sm:p-5" : "border-t border-border pt-5"} ${className}`}>
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <p className="label-mono">{label}</p>
-        {meta && <p className="num text-[10px] text-muted-foreground/70">{meta}</p>}
+        <h2 className="text-base font-semibold text-foreground">{label}</h2>
+        {meta && <p className="text-[13px] text-muted-foreground">{meta}</p>}
       </div>
       {children}
     </section>

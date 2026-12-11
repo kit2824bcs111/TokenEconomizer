@@ -61,14 +61,13 @@ function ProxyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Proxy"
-        title="Point the agent here."
+        title="Proxy"
         description="One OpenAI-compatible endpoint in front of your model API. The upstream host is fixed by server configuration."
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <EndpointCard />
-        <Panel label="Pipeline order" meta="fixed per task">
+        <Panel label="Pipeline order" meta="Fixed per task">
           <ol className="space-y-2.5">
             {[
               ["Tool mask", "Pruned before the first turn and held for the task, so the prompt cache stays valid."],
@@ -76,10 +75,10 @@ function ProxyPage() {
               ["Micro-skill", "Injected last, only when a detector matches the last tool error."],
             ].map(([title, body], i) => (
               <li key={title} className="flex gap-3">
-                <span className="num mt-0.5 text-[10px] text-primary/80">{String(i + 1).padStart(2, "0")}</span>
+                <span className="num mt-0.5 text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
                 <div>
-                  <p className="text-[12.5px] text-foreground/90">{title}</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{body}</p>
+                  <p className="text-[13px] text-foreground">{title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
                 </div>
               </li>
             ))}
@@ -87,7 +86,7 @@ function ProxyPage() {
         </Panel>
       </div>
 
-      <Panel label="Configuration" meta={loading ? "loading" : "saved to this app"}>
+      <Panel label="Configuration" meta={loading ? "Loading" : "Saved to this app"} surface>
         {loadError && <p role="alert" className="mb-3 text-[12px] text-destructive">{loadError}</p>}
         <ProxySettingsForm
           value={config}
@@ -98,7 +97,7 @@ function ProxyPage() {
         />
       </Panel>
 
-      <Panel label="Dry pass" meta="no upstream call">
+      <Panel label="Dry pass" meta="No upstream call" surface>
         <DryRunPanel />
       </Panel>
     </div>

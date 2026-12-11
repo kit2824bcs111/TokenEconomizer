@@ -5,6 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import Panel from "@/components/Panel";
 import LogIntake from "@/components/LogIntake";
 import ExposureReportCard from "@/components/ExposureReportCard";
+import { Alert } from "@/components/ui/alert";
 
 export const Route = createFileRoute("/_app/logs")({
   head: () => ({
@@ -42,28 +43,27 @@ function LogsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Log analysis"
-        title="Measure exposure before traffic."
-        description="Upload historical traces to count what pruning would have withheld and what failure loops burned. This is an estimate, not a saving: only live proxy runs prove the number."
+        title="Log analysis"
+        description="Upload historical traces to estimate prunable schemas and the cost of failure loops. Estimates only; savings are confirmed by live proxy runs."
       />
 
-      <Panel label="New batch" meta="JSON · JSONL · CSV">
+      <Panel label="New batch" meta="JSON, JSONL or CSV" surface>
         <LogIntake onAnalyzed={(report) => setReports((current) => [report, ...current])} />
       </Panel>
 
       <div className="space-y-3">
         <div className="flex items-baseline justify-between">
           <p className="label-mono">Reports</p>
-          <p className="num text-[10px] text-muted-foreground">{reports.length} batches</p>
+          <p className="num text-xs text-muted-foreground">{reports.length} batches</p>
         </div>
 
-        {loading && <p className="text-[12px] text-muted-foreground">Loading…</p>}
+        {loading && <p className="text-sm text-muted-foreground">Loading reports…</p>}
 
         {!loading && reports.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border/80 px-4 py-10 text-center">
-            <p className={loadError ? "text-[12.5px] text-destructive" : "text-[12.5px] text-muted-foreground"}>
-              {loadError || "No batches yet. Load the sample trace to see the arithmetic."}
-            </p>
+          <div className="rounded-surface border border-dashed border-border/80 px-4 py-10 text-center">
+            {loadError
+              ? <Alert variant="destructive">{loadError}</Alert>
+              : <p className="text-sm text-muted-foreground">No batches yet. Load the sample trace to see the estimate.</p>}
           </div>
         )}
 
