@@ -161,7 +161,7 @@ export function MfaMethodSetup({ session, method, onDone, onBack, signInPath }) 
           />
         </div>
         {error?.mustSignInAgain && <MfaNotice error={error} signInPath={signInPath} />}
-        {actions("Cancel", onBack, "Send Code", sendCode, phoneNumber.length < 4)}
+        {actions("Cancel", onBack, "Send code", sendCode, phoneNumber.length < 4)}
       </div>
     );
   }
