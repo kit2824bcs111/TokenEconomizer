@@ -7,7 +7,7 @@ import { finishSignIn, mfaSession } from "@/lib/authMfaFlow";
 
 const SMS_RESEND_SECONDS = 60;
 
-// The second sign-in step, for a sign-in that returned mfa_required. It is card content: a page
+// The second sign-in step, for a sign-in that returned mfa_required. It is page content: a page
 // shows it with `return <MfaScreen><MfaFlow ... /></MfaScreen>` in place of its own layout.
 // session-record-block keeps the QR code, setup key and codes out of session recordings.
 // onManage(session) is called instead of finishing when the sign-in was for managing factors.
@@ -29,7 +29,7 @@ function Enroll({ session, onDone }) {
   return (
     <>
       <MfaHeader
-        title={info && `${info.name || "This app"} requires multi-factor authentication`}
+        title="Two-factor authentication required"
         description={method ? null : "Add a second sign-in step to keep your account secure. Choose how you want to get your codes."}
       />
       {method ? (
@@ -108,11 +108,11 @@ function Verify({ session, challenge, returnTo, onDone }) {
         {method === "sms" && <ResendLine cooldown={cooldown} disabled={sending} onResend={sendCode} />}
         {other && (
           <Button variant="outline" className="w-full" onClick={() => { setMethod(other); setCode(""); setError(null); }}>
-            {other === "sms" ? "Verify via Text Message" : "Verify via Authenticator App"}
+            {other === "sms" ? "Verify via text message" : "Verify via authenticator app"}
           </Button>
         )}
         <div className="text-center">
-          <a href={returnTo && returnTo !== "/" ? "/login?returnTo=" + encodeURIComponent(returnTo) : "/login"} className="text-sm text-muted-foreground hover:underline">Back to Login</a>
+          <a href={returnTo && returnTo !== "/" ? "/login?returnTo=" + encodeURIComponent(returnTo) : "/login"} className="text-sm text-muted-foreground hover:underline">Back to sign in</a>
         </div>
       </div>
     </>

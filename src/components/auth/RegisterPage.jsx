@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { UserPlus } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthLink, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
@@ -57,7 +56,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout icon={UserPlus} title="Accept invitation" subtitle="Access is limited to invited accounts">
+    <AuthLayout title="Accept invitation">
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-4">
           <p className="text-sm text-muted-foreground">
@@ -67,7 +66,7 @@ export function RegisterPage() {
           <div className="space-y-2">
             <Label htmlFor="register-email">Email address</Label>
             <Input id="register-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com"
-              value={email} onChange={(e) => setEmail(e.target.value)} className="h-12" required />
+              value={email} onChange={(e) => setEmail(e.target.value)} className="h-10" required />
           </div>
           <SubmitButton busy={busy} busyLabel="Sending code...">Send verification code</SubmitButton>
         </form>
@@ -89,7 +88,7 @@ export function RegisterPage() {
           </SubmitButton>
           <p className="mt-4 text-center text-sm text-muted-foreground">
             Didn't receive the code?{" "}
-            <button type="button" onClick={resend} className="font-medium text-primary hover:underline">
+            <button type="button" onClick={resend} className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               Resend
             </button>
           </p>

@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -32,17 +32,14 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout icon={Mail} title="Reset password" subtitle="We'll send you a link to reset it">
+    <AuthLayout title="Reset password" subtitle="We'll send you a link to reset it.">
       {sent ? (
         <p className="text-center text-sm text-foreground">If an account exists with that email, you'll receive a password reset link shortly.</p>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="forgot-email">Email address</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input id="forgot-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
-            </div>
+            <Input id="forgot-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10" required />
           </div>
           <SubmitButton busy={busy} busyLabel="Sending...">
             Send reset link

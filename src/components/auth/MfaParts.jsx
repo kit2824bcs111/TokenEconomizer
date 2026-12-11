@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronsUpDown, Copy, ShieldCheck } from "lucide-react";
+import { Check, ChevronsUpDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { loadSignInOptions } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { Alert } from "@/components/ui/alert";
 
 // Building blocks shared by MfaFlow, MfaMethodSetup and MfaManage.
 
@@ -24,26 +26,15 @@ export function useAppInfo() {
   return info;
 }
 
-// A whole page holding one MFA card. MfaFlow and MfaManage are card content, so a page that
-// shows them returns <MfaScreen> in place of its own layout instead of nesting them in its card.
 export function MfaScreen({ children }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
-      <div className="w-full max-w-md bg-card rounded-2xl shadow-sm border border-border p-8">{children}</div>
-    </div>
-  );
+  return <AuthLayout>{children}</AuthLayout>;
 }
 
-// An icon, a title and a description, then the step's controls. A title that waits for the app's
-// name is null until it loads, so the right text appears once instead of replacing a placeholder.
 export function MfaHeader({ title, description }) {
   return (
-    <div className="flex flex-col items-center text-center mb-6">
-      <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-        <ShieldCheck className="w-7 h-7 text-primary-foreground" aria-hidden="true" />
-      </div>
-      <h1 className="text-2xl font-bold tracking-tight text-foreground min-h-[2rem]">{title}</h1>
-      {description && <p className="text-muted-foreground mt-2">{description}</p>}
+    <div className="mb-6">
+      <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+      {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
     </div>
   );
 }
@@ -76,7 +67,7 @@ export function ResendLine({ cooldown, disabled, onResend, error }) {
         {cooldown > 0 ? (
           <span>Resend in {cooldown}s</span>
         ) : (
-          <button type="button" disabled={disabled} onClick={onResend} className="font-semibold text-foreground hover:underline disabled:opacity-50">
+          <button type="button" disabled={disabled} onClick={onResend} className="font-semibold text-foreground hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
             Resend
           </button>
         )}
@@ -134,7 +125,7 @@ function DialCodePicker({ value, onChange }) {
     <Popover open={open} onOpenChange={handleOpenChange} modal>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-label="Country code"
-          className="h-10 w-[100px] justify-between px-2.5 font-normal shadow-none">
+          className="h-10 w-[100px] justify-between px-2.5 font-normal ">
           {value}
           <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
@@ -199,7 +190,7 @@ export function CopyKeyButton({ text, wide = false }) {
   }
   return (
     <button type="button" onClick={copy} title="Copy to clipboard" aria-label="Copy to clipboard"
-      className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-muted">
+      className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
       {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
     </button>
   );
@@ -212,7 +203,7 @@ export function MfaNotice({ error, signInPath = "/login" }) {
   if (!error) return null;
   const returnTo = safeReturnTo();
   return (
-    <div role="alert" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm text-center">
+    <Alert variant="destructive" className="mb-4">
       {error.mustSignInAgain ? (
         <>
           Your sign-in expired.{" "}
@@ -221,14 +212,14 @@ export function MfaNotice({ error, signInPath = "/login" }) {
           </a>
         </>
       ) : (error.message || "Verification failed. Please try again.")}
-    </div>
+    </Alert>
   );
 }
 
 export function RememberDevice({ checked, onChange }) {
   return (
     <label className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-      <input type="checkbox" className="h-4 w-4 accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="h-4 w-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       Remember this device for 30 days
     </label>
   );

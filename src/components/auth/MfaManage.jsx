@@ -11,7 +11,7 @@ const METHODS = [
 ];
 const SMS_RESEND_SECONDS = 30;
 
-// Two-factor authentication settings: enable, replace or disable a method. Card content, shown
+// Two-factor authentication settings: enable, replace or disable a method. Page content, shown
 // with <MfaScreen>. session is the mfaSession that just verified a management sign-in; its grant
 // lasts a few minutes, so an expired one sends the user back through /mfa.
 // The helper also offers session.forgetDevices(code, method) for a "forget remembered devices" control.
@@ -50,7 +50,7 @@ export function MfaManage({ session, returnTo }) {
                 <div className="flex-1 min-w-[10rem]">
                   <p className="font-medium">{name}</p>
                   <p className="text-sm text-muted-foreground">
-                    {enrolled ? (id === "sms" && status.phone_hint ? `Enabled · ${status.phone_hint}` : "Enabled") : description}
+                    {enrolled ? (id === "sms" && status.phone_hint ? `Enabled, ${status.phone_hint}` : "Enabled") : description}
                   </p>
                 </div>
                 {/* On a narrow screen the actions drop below the method instead of squeezing it. */}
@@ -124,14 +124,14 @@ function Disable({ session, method, onDone, onBack }) {
       ) : (
         <Button className="w-full h-11" disabled={busy} onClick={sendCode}>
           {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          Send Code
+          Send code
         </Button>
       )}
       <div className="grid grid-cols-2 gap-3 pt-2">
         <Button variant="outline" className="h-11" disabled={busy} onClick={onBack}>Cancel</Button>
         <Button className="h-11" disabled={busy || !codeSent || code.length < 6} onClick={() => confirm()}>
           {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          Verify & Disable
+          Verify and disable
         </Button>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Lock, Mail } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import { MfaFlow } from "@/components/auth/MfaFlow";
 import { MfaManage } from "@/components/auth/MfaManage";
@@ -39,9 +39,12 @@ export function MfaPage() {
 
   if (resuming) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
+      <MfaScreen>
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          Checking sign-in status…
+        </div>
+      </MfaScreen>
     );
   }
   return (
@@ -79,7 +82,7 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
 
   return (
     <>
-      <MfaHeader title={info && `Welcome to ${info.name || "the app"}`} description="Sign in to continue" />
+      <MfaHeader title="Sign in to TokenEconomizer" description="Sign in to continue." />
       <MfaNotice error={error} />
       {!options && !error && <Loader2 className="mx-auto w-6 h-6 animate-spin text-muted-foreground" />}
       {options && (
@@ -99,19 +102,13 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
             <form onSubmit={submit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="mfa-email">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                  <Input id="mfa-email" type="email" autoComplete="email" placeholder="you@example.com" value={email}
-                    onChange={(e) => setEmail(e.target.value)} className="pl-10 h-12" required />
-                </div>
+                <Input id="mfa-email" type="email" autoComplete="email" placeholder="you@example.com" value={email}
+                  onChange={(e) => setEmail(e.target.value)} className="h-10" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="mfa-password">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                  <Input id="mfa-password" type="password" autoComplete="current-password" placeholder="••••••••" value={password}
-                    onChange={(e) => setPassword(e.target.value)} className="pl-10 h-12" required />
-                </div>
+                <Input id="mfa-password" type="password" autoComplete="current-password" placeholder="••••••••" value={password}
+                  onChange={(e) => setPassword(e.target.value)} className="h-10" required />
               </div>
               <Button type="submit" className="w-full h-12 font-medium" disabled={busy}>
                 {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
