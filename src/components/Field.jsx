@@ -1,12 +1,12 @@
 export const inputClass =
-  "w-full rounded-lg border border-input bg-black/30 px-2.5 py-1.5 font-mono text-[12px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-primary/60";
+  "w-full rounded-md border border-input bg-transparent px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm";
 
 export default function Field({ label, hint, children, className = "" }) {
   return (
     <label className={`block ${className}`}>
       <span className="label-mono mb-1.5 block">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[10.5px] leading-relaxed text-muted-foreground/70">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{hint}</span>}
     </label>
   );
 }
