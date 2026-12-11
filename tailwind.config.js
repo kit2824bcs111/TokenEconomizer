@@ -8,9 +8,10 @@ export default {
   	extend: {
   		opacity: Object.fromEntries(Array.from({ length: 101 }, (_, i) => [i, `${i / 100}`])),
   		borderRadius: {
-  			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+        lg: 'var(--radius-control)',
+        md: 'var(--radius-control)',
+        sm: 'calc(var(--radius-control) - 2px)',
+        surface: 'var(--radius-surface)'
   		},
   		colors: {
   			background: 'hsl(var(--background))',
@@ -43,6 +44,10 @@ export default {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+			success: 'hsl(var(--success))',
+			warning: 'hsl(var(--warning))',
+			danger: 'hsl(var(--danger))',
+			info: 'hsl(var(--info))',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -67,7 +72,6 @@ export default {
   		fontFamily: {
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],
-  			display: ['var(--font-display)'],
   			mono: ['var(--font-mono)']
   		},
   		keyframes: {
