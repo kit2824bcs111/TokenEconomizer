@@ -5,6 +5,12 @@ import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import PageHeader from "@/components/PageHeader";
 import Panel from "@/components/Panel";
 import Field, { inputClass } from "@/components/Field";
+import StatusBadge from "@/components/StatusBadge";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_app/skills")({
   head: () => ({
@@ -24,6 +30,7 @@ function SkillsPage() {
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [skillToRetire, setSkillToRetire] = useState(null);
 
   const load = async () => {
     const { data, error } = await getSupabaseBrowserClient()
@@ -101,31 +108,30 @@ function SkillsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Micro-skills"
-        title="Last intervention, first to go."
+        title="Micro-skills"
         description="A skill is billed on every turn it is injected. Each one is scored on activations and wins, and retired once it stops paying for itself."
       />
 
-      <Panel label="Retirement rule" meta={`${rule.activations} activations · ${Math.round(rule.winRate * 100)}% floor`}>
-        <p className="text-[12px] leading-relaxed text-muted-foreground">
+      <Panel label="Retirement rule" meta={`${rule.activations} activations, ${Math.round(rule.winRate * 100)}% floor`}>
+        <p className="text-sm leading-relaxed text-muted-foreground">
           A skill is retired when it reaches {rule.activations} activations with a win rate under{" "}
           {Math.round(rule.winRate * 100)}%. Until then it stays on probation and is never counted as a saving.
         </p>
       </Panel>
 
-      <Panel label="New skill" meta="starts on probation">
+      <Panel label="New skill" meta="Starts on probation" surface>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Name">
-            <input className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="pytest-collection-first" />
+            <Input className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="pytest-collection-first" />
           </Field>
           <Field label="Detector" hint="Matched against the last tool error.">
-            <input className={inputClass} value={form.detector} onChange={(e) => setForm({ ...form, detector: e.target.value })} placeholder="ModuleNotFoundError on test import" />
+            <Input className={inputClass} value={form.detector} onChange={(e) => setForm({ ...form, detector: e.target.value })} placeholder="ModuleNotFoundError on test import" />
           </Field>
         </div>
         <div className="mt-3">
           <Field label="Instruction injected">
-            <textarea
-              className={`${inputClass} h-20 resize-y leading-relaxed`}
+            <Textarea
+              className="h-20 resize-y leading-relaxed"
               value={form.instruction}
               onChange={(e) => setForm({ ...form, instruction: e.target.value })}
               placeholder="Run the test file directly before importing it; the package path is shadowed by the local directory."
@@ -133,69 +139,63 @@ function SkillsPage() {
           </Field>
         </div>
         <div className="mt-3 flex justify-end">
-          <button type="button" onClick={add} className="rounded-lg bg-primary px-3.5 py-2 text-[12px] font-medium text-primary-foreground hover:opacity-90">
+          <Button type="button" onClick={add}>
             Add skill
-          </button>
+          </Button>
         </div>
       </Panel>
 
-      <Panel label="Library" meta={loading ? "loading" : `${skills.length} skills`}>
-        {loadError && <p role="alert" className="mb-3 text-[12px] text-destructive">{loadError}</p>}
+      <Panel label="Library" meta={loading ? "Loading" : `${skills.length} skills`}>
+        {loadError && <Alert variant="destructive" className="mb-3">{loadError}</Alert>}
         {skills.length === 0 && !loading ? (
-          <p className="py-6 text-center text-[12px] text-muted-foreground">No skills yet.</p>
+          <p className="py-6 text-sm text-muted-foreground">No skills yet.</p>
         ) : (
           <div className="space-y-2">
             {skills.map((skill) => {
               const winRate = skill.activations ? (skill.successes || 0) / skill.activations : 0;
               const failing = skill.activations >= rule.activations && winRate < rule.winRate;
               return (
-                <div key={skill.id} className="rounded-lg border border-border/60 px-3 py-2.5">
+                <div key={skill.id} className="border-b border-border py-3 last:border-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <span className="font-mono text-[11.5px] text-foreground/90">{skill.name}</span>
-                    <span className="num text-[10px] text-muted-foreground">{skill.activations || 0}×</span>
-                    <span className={`num text-[10px] ${winRate >= rule.winRate ? "text-primary" : "text-[hsl(5_78%_62%)]"}`}>
+                    <span className="text-sm text-foreground">{skill.name}</span>
+                    <span className="num text-sm text-muted-foreground">{skill.activations || 0} activations</span>
+                    <span className={`num text-sm ${winRate >= rule.winRate ? "text-success" : "text-danger"}`}>
                       {Math.round(winRate * 100)}% win
                     </span>
-                    <span
-                      className={`num rounded px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.1em] ${
-                        skill.status === "active"
-                          ? "bg-primary/10 text-primary"
-                          : skill.status === "probation"
-                            ? "bg-[hsl(28_90%_62%)]/10 text-[hsl(28_90%_62%)]"
-                            : "bg-muted text-muted-foreground"
-                      }`}
-                    >
+                    <StatusBadge variant={skill.status === "active" ? "success" : skill.status === "probation" ? "warning" : "neutral"}>
                       {skill.status}
-                    </span>
+                    </StatusBadge>
                     <div className="ml-auto flex gap-1.5">
                       {skill.status !== "active" && (
-                        <button
+                        <Button
                           type="button"
                           onClick={() => setStatus(skill, "active")}
-                          className="rounded border border-border px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted-foreground hover:text-primary"
+                          variant="outline"
+                          size="xs"
                         >
-                          activate
-                        </button>
+                          Activate
+                        </Button>
                       )}
                       {skill.status !== "retired" && (
-                        <button
+                        <Button
                           type="button"
-                          onClick={() => setStatus(skill, "retired", failing ? "below retirement floor" : "retired manually")}
-                          className="rounded border border-border px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted-foreground hover:text-[hsl(5_78%_62%)]"
+                          onClick={() => setSkillToRetire(skill)}
+                          variant="outline"
+                          size="xs"
                         >
-                          retire
-                        </button>
+                          Retire
+                        </Button>
                       )}
                     </div>
                   </div>
-                  <p className="mt-1 truncate text-[11px] text-muted-foreground">{skill.detector}</p>
+                  <p className="mt-1 truncate text-sm text-muted-foreground">{skill.detector}</p>
                   {failing && (
-                    <p className="mt-1 font-mono text-[10px] text-[hsl(28_90%_62%)]">
+                    <p className="num mt-1 text-xs text-warning">
                       below floor: {skill.activations} activations at {Math.round(winRate * 100)}%
                     </p>
                   )}
                   {skill.retire_reason && (
-                    <p className="mt-1 font-mono text-[10px] text-muted-foreground/60">retired · {skill.retire_reason}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Retired: {skill.retire_reason}</p>
                   )}
                 </div>
               );
@@ -203,6 +203,18 @@ function SkillsPage() {
           </div>
         )}
       </Panel>
+      <ConfirmDialog
+        open={Boolean(skillToRetire)}
+        onOpenChange={(open) => !open && setSkillToRetire(null)}
+        title="Retire this micro-skill?"
+        description="It will no longer be injected into future proxy requests."
+        confirmLabel="Retire skill"
+        onConfirm={() => {
+          const skill = skillToRetire;
+          setSkillToRetire(null);
+          if (skill) setStatus(skill, "retired", skill.activations >= rule.activations && (skill.activations ? (skill.successes || 0) / skill.activations : 0) < rule.winRate ? "below retirement floor" : "retired manually");
+        }}
+      />
     </div>
   );
 }
